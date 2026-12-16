@@ -1,0 +1,17 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "minimumReleaseAge": "7 days",
+  "extends": [
+    "config:recommended"
+  ],
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "speedtest-go release tag and its commit (verified at build time) in the Dockerfile",
+      "managerFilePatterns": ["/^Dockerfile$/"],
+      "matchStrings": [
+        "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)\\s+ARG SPEEDTEST_GO_VERSION=(?<currentValue>\\S+)\\s+ARG SPEEDTEST_GO_COMMIT=(?<currentDigest>[a-f0-9]{40})"
+      ]
+    }
+  ]
+}

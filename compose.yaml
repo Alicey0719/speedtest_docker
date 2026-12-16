@@ -1,0 +1,10 @@
+services:
+  speedtest:
+    build: .
+    read_only: true
+    cap_drop: ["ALL"]
+    security_opt: ["no-new-privileges:true"]
+    ports:
+      - "8989:8989"
+    volumes:
+      - ./settings.example.toml:/app/settings.toml:ro

@@ -1,0 +1,63 @@
+name: docker-build-prod-ci
+on:
+  push:
+    branches:
+      - "main"
+  # Re-run to rebuild on the same golang image (e.g. after a manual check).
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+env:
+  IMAGE: ghcr.io/alicey0719/speedtest_docker
+  # The Discord notification runs only once a DC_WEBHOOK_URL secret exists.
+  HAS_WEBHOOK: ${{ secrets.DC_WEBHOOK_URL != '' }}
+
+jobs:
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      -
+        name: Checkout
+        uses: actions/checkout@v7
+      -
+        name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v4
+      -
+        name: Login to GitHub Container Registry
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      -
+        name: Set current datetime as env variable
+        env:
+          TZ: 'Asia/Tokyo'
+        run: echo "BUILD_DATETIME=$(date +'%Y-%m-%d_%H-%M')" >> $GITHUB_ENV
+      -
+        name: Build and push
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          platforms: linux/amd64
+          push: true
+          tags: |
+            ${{ env.IMAGE }}:${{ env.BUILD_DATETIME }}
+            ${{ env.IMAGE }}:latest
+      -
+        name: discord notification
+        if: ${{ env.HAS_WEBHOOK == 'true' }}
+        env:
+          WEBHOOK_URL: ${{ secrets.DC_WEBHOOK_URL }}
+          MESSAGE_USERNAME: "GitHub Actions"
+          MESSAGE_AVATAR_URL: ""
+          MESSAGE_AUTHORNAME: "Docker Push"
+          MESSAGE_AUTHORICON_URL: ""
+          MESSAGE_COMMENT: "[Prod]\n${{ env.IMAGE }}:${{ env.BUILD_DATETIME }}"
+        uses: docker://alicey/gha2discord:latest
+        with:
+          entrypoint: "python3"
+          args: "/opt/app/app.py"

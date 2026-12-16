@@ -1,0 +1,15 @@
+# Example settings for local runs (compose.yaml mounts this file).
+# The production settings live in mond-k8s-manifests/alicey-speedtest/settings.toml.
+bind_address=""
+listen_port=8989
+proxyprotocol_port=0
+# Fixed coordinates skip the ipinfo.io lookup speedtest-go makes at startup.
+server_lat=35.6812
+server_lng=139.7671
+ipinfo_api_key=""
+assets_path="/app/assets"
+# No telemetry, no stats page, nothing written to disk.
+database_type="none"
+redact_ip_addresses=true
+enable_tls=false
+enable_http2=false
