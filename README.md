@@ -10,6 +10,7 @@ https://speedtest.alicey.dev/ のイメージ。[LibreSpeed speedtest-go](https:
 - speedtest-go はリリースタグを固定し、そのタグが想定どおりのコミットかを確認してからビルドする (`Dockerfile` の `SPEEDTEST_GO_VERSION` / `SPEEDTEST_GO_COMMIT`)。
   - upstream のイメージは `:master` タグしかない。リリースバイナリも古い Go でビルドされている。
   - Go の標準ライブラリの修正は、golang ベースイメージの更新で取り込む。
+  - golang イメージは Docker Hub ではなく、Docker 公式イメージのミラー `public.ecr.aws/docker/library/golang` から取る (digest は Docker Hub と同じ)。GitHub の runner から Docker Hub へ認証なしで pull すると 429 になるため。
 - Renovate はベースイメージ、speedtest-go のタグとコミットを 7 日経ってから更新する。
 - 実行イメージは `scratch`、UID 12345。
   - `database_type="none"` なら実行中に何も書かないので、read-only rootfs で動く。

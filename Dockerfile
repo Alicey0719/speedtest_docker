@@ -10,7 +10,9 @@
 # settings.example.toml; the Kubernetes one is in mond-k8s-manifests/alicey-speedtest/).
 
 # ---- build stage -----------------------------------------------------------
-FROM golang:1.27.5-alpine3.24 AS build
+# Docker Official Images mirror on Amazon ECR Public (same digests as Docker
+# Hub). Anonymous Docker Hub pulls from GitHub runners fail with 429.
+FROM public.ecr.aws/docker/library/golang:1.27.5-alpine3.24 AS build
 
 # renovate: datasource=git-tags depName=https://github.com/librespeed/speedtest-go
 ARG SPEEDTEST_GO_VERSION=v1.1.6
