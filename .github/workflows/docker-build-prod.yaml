@@ -12,8 +12,6 @@ permissions:
 
 env:
   IMAGE: ghcr.io/alicey0719/speedtest_docker
-  # The Discord notification runs only once a DC_WEBHOOK_URL secret exists.
-  HAS_WEBHOOK: ${{ secrets.DC_WEBHOOK_URL != '' }}
 
 jobs:
   docker:
@@ -47,17 +45,3 @@ jobs:
           tags: |
             ${{ env.IMAGE }}:${{ env.BUILD_DATETIME }}
             ${{ env.IMAGE }}:latest
-      -
-        name: discord notification
-        if: ${{ env.HAS_WEBHOOK == 'true' }}
-        env:
-          WEBHOOK_URL: ${{ secrets.DC_WEBHOOK_URL }}
-          MESSAGE_USERNAME: "GitHub Actions"
-          MESSAGE_AVATAR_URL: ""
-          MESSAGE_AUTHORNAME: "Docker Push"
-          MESSAGE_AUTHORICON_URL: ""
-          MESSAGE_COMMENT: "[Prod]\n${{ env.IMAGE }}:${{ env.BUILD_DATETIME }}"
-        uses: docker://alicey/gha2discord:latest
-        with:
-          entrypoint: "python3"
-          args: "/opt/app/app.py"
