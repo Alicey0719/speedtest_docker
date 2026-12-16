@@ -20,9 +20,9 @@ jobs:
       -
         name: Checkout
         uses: actions/checkout@v7
-      -
-        name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v4
+      # No setup-buildx: the runner's default docker builder is enough for a
+      # single-platform build, and it avoids pulling moby/buildkit from Docker
+      # Hub (anonymous pulls from runners hit 429 Too Many Requests).
       -
         name: Login to GitHub Container Registry
         uses: docker/login-action@v4
