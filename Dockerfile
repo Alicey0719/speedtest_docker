@@ -1,5 +1,3 @@
-# syntax=docker/dockerfile:1
-#
 # speedtest.alicey.dev — LibreSpeed speedtest-go + the speedtest frontend in assets/.
 #
 # speedtest-go is built from a pinned release tag with a current Go toolchain,
